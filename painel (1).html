@@ -1,0 +1,370 @@
+<title>Painel de Riscos de TIC 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra de filtros fixa no topo, KPIs, matriz + severidade + categoria, projetos, tabela com painel de detalhe lateral */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eef1f4; --line:#d9dfe5; --fg:#17212b; --muted:#5d6b79; --ink:#1f2f3f; --on-ink:#ffffff; --focus:#0b6bcb;
+  --crit:#c8433c; --alta:#e0a844; --media:#1e5f91; --baixa:#7a8a99;
+  --on-crit:#fff; --on-alta:#2b1f05; --on-media:#fff; --on-baixa:#fff;
+  --ok:#2f7d57;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#18212a; --surface2:#1f2a35; --line:#2b3947; --fg:#e8edf2; --muted:#9aa9b8; --ink:#dbe5ee; --on-ink:#10161c; --focus:#6db3ff;
+  --crit:#e0605a; --alta:#e8b857; --media:#4a93cf; --baixa:#8d9eae; --ok:#5cc08f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --surface2:#1f2a35; --line:#2b3947; --fg:#e8edf2; --muted:#9aa9b8; --ink:#dbe5ee; --on-ink:#10161c; --focus:#6db3ff;
+  --crit:#e0605a; --alta:#e8b857; --media:#4a93cf; --baixa:#8d9eae; --ok:#5cc08f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1360px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header.top{padding:22px 0 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header.top .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header.top h1{font-size:clamp(20px,3vw,28px);letter-spacing:-.01em;text-wrap:balance}
+.top-actions{display:flex;gap:8px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.filters input[type=search],.filters select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+.filters input[type=search]{flex:1 1 220px}
+.filters select{flex:0 1 190px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--ink);color:var(--on-ink);border:0;border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer}
+.chip:hover{opacity:.85}
+.chips .lbl{font-size:12px;color:var(--muted);align-self:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.kpi .n{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .n small{font-size:14px;color:var(--muted);font-weight:400}
+.kpi .l{color:var(--muted);font-size:12.5px;margin-top:4px}
+.kpi.sev{border-top:4px solid var(--c)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr);margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h2{font-size:14px;margin-bottom:2px}
+.card .sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+/* matriz */
+.matrix{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px;align-items:stretch}
+.matrix .ax{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+.matrix .cell{min-height:64px;border:2px solid transparent;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:var(--c);color:var(--oc);font-variant-numeric:tabular-nums;padding:4px}
+.matrix .cell .v{font-size:22px;font-weight:600;line-height:1}
+.matrix .cell .t{font-size:11px;opacity:.9}
+.matrix .cell.zero{background:var(--surface2);color:var(--muted);cursor:default}
+.matrix .cell.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--surface) inset}
+.ylab{writing-mode:vertical-rl;transform:rotate(180deg)}
+.axtitle{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:6px}
+/* donut */
+.donutwrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.donutwrap svg{flex:0 0 auto;width:150px;height:150px}
+.donutwrap path{cursor:pointer}
+.legend{flex:1 1 140px;display:grid;gap:6px;min-width:0}
+.legend button{display:flex;align-items:center;gap:8px;background:none;border:1px solid transparent;border-radius:6px;padding:4px 6px;cursor:pointer;text-align:left}
+.legend button:hover{background:var(--surface2)}
+.legend button.on{border-color:var(--fg)}
+.sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto;background:var(--c)}
+.legend .cnt{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+/* barras */
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(110px,32%) 1fr 28px;gap:8px;align-items:center;background:none;border:1px solid transparent;border-radius:6px;padding:3px 4px;cursor:pointer;text-align:left;width:100%}
+.bar:hover{background:var(--surface2)}
+.bar.on{border-color:var(--fg)}
+.bar .nm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{display:flex;height:14px;gap:1px;min-width:0}
+.bar .tr i{display:block;background:var(--c);border-radius:2px}
+.bar .ct{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;font-size:12.5px}
+.projlist{max-height:420px;overflow:auto;padding-right:4px}
+@media(max-width:520px){.bar{grid-template-columns:1fr 28px}.bar .tr{grid-column:1/-1;grid-row:2}.bar .ct{grid-row:1;grid-column:2}}
+/* tabela */
+.tbl-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);white-space:nowrap;position:sticky;top:0}
+th button{background:none;border:0;padding:0;cursor:pointer;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit}
+th[aria-sort] button::after{content:" ↕";opacity:.4}
+th[aria-sort=ascending] button::after{content:" ↑";opacity:1}
+th[aria-sort=descending] button::after{content:" ↓";opacity:1}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-visible{background:var(--surface2)}
+td.id{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td.proj{color:var(--muted);font-size:12.5px;max-width:260px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:500;background:var(--c);color:var(--oc);white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.sA{--c:var(--crit);--oc:var(--on-crit)}.sB{--c:var(--alta);--oc:var(--on-alta)}.sC{--c:var(--media);--oc:var(--on-media)}.sD{--c:var(--baixa);--oc:var(--on-baixa)}
+/* detalhe */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:21;overflow:auto;padding:20px max(20px,env(safe-area-inset-right,0px)) 40px 20px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.drawer .close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}
+.drawer h2{font-size:19px;margin:10px 40px 4px 0;text-wrap:balance}
+.drawer .meta{color:var(--muted);font-size:13px}
+.drawer dl{margin:18px 0 0;display:grid;gap:14px}
+.drawer dt{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.drawer dd{margin:0}
+.drawer .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.warn{background:var(--surface2);border-left:3px solid var(--alta);padding:8px 12px;border-radius:4px;font-size:13px}
+.about{display:grid;gap:8px;color:var(--muted);font-size:13px;margin:0;padding:0;list-style:none}
+.foot{color:var(--muted);font-size:12px;margin-top:18px}
+@media(prefers-reduced-motion:no-preference){.cell,.bar,.btn{transition:background .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">Ministério da Educação · STIC · Uso interno</div>
+    <h1>Plano de Tratamento de Riscos de Projetos de TIC 2026</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="about-btn" aria-expanded="false">Sobre o plano</button>
+    <button class="btn" id="theme-btn" aria-label="Alternar tema claro e escuro">Tema</button>
+  </div>
+</header>
+
+<section id="about" class="card" hidden style="margin-bottom:14px">
+  <h2>Objetivo e premissas</h2>
+  <p class="sub" id="about-obj"></p>
+  <ul class="about" id="about-list"></ul>
+</section>
+
+<div class="filters" role="search">
+  <input type="search" id="q" placeholder="Buscar por risco, projeto, ID ou responsável" aria-label="Buscar">
+  <select id="f-sev" aria-label="Severidade"></select>
+  <select id="f-cat" aria-label="Categoria"></select>
+  <select id="f-proj" aria-label="Projeto"></select>
+  <select id="f-estr" aria-label="Estratégia"></select>
+  <div class="chips" id="chips" aria-live="polite"></div>
+</div>
+
+<section class="kpis" id="kpis"></section>
+
+<div class="grid">
+  <div class="card c4">
+    <h2>Matriz probabilidade × impacto</h2>
+    <p class="sub">Clique em uma célula para filtrar.</p>
+    <div id="matrix"></div>
+  </div>
+  <div class="card c4">
+    <h2>Severidade</h2>
+    <p class="sub">Distribuição da carteira filtrada.</p>
+    <div class="donutwrap"><svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Distribuição por severidade"></svg><div class="legend" id="legend"></div></div>
+  </div>
+  <div class="card c4">
+    <h2>Categoria</h2>
+    <p class="sub">Riscos por categoria, empilhados por severidade.</p>
+    <div class="bars" id="cats"></div>
+  </div>
+  <div class="card c12">
+    <h2>Projetos</h2>
+    <p class="sub">Ordenados por número de riscos e severidade.</p>
+    <div class="bars projlist" id="projs"></div>
+  </div>
+</div>
+
+<section class="card">
+  <div class="tbl-head"><h2>Riscos</h2><span class="sub" id="count" style="margin:0"></span></div>
+  <div class="tscroll"><table>
+    <thead><tr id="thead"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+  <div id="empty" class="empty" hidden>Nenhum risco corresponde aos filtros. Use “Limpar filtros” para voltar à carteira completa.</div>
+  <p class="foot">Fonte: Plano de Tratamento de Riscos — Inventário de Riscos de Projetos de TIC 2026. Responsáveis, prazos, indicadores e riscos residuais são propostas que dependem de validação da Alta Administração.</p>
+</section>
+</div>
+
+<div id="layer" hidden>
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Detalhe do risco"></aside>
+</div>
+
+<script>
+const DATA={"riscos": [{"id": "R-001", "risco": "Escopo indefinido", "projeto": "novo e-CEBAS", "fase": "Pré-projeto", "cat": "Cronograma", "prob": "Alta", "imp": "Alto", "estr": "Evitar", "acao": "Formalizar Termo de Abertura com escopo detalhado e assinatura da SERES antes de qualquer execução; instituir comitê de escopo com representantes da SERES e da STIC; aplicar gate de aprovação formal de requisitos", "rec": "Recomendação: não iniciar o projeto sem requisitos funcionais detalhados e validados. A estratégia \"Evitar\" é adequada e deve ser mantida — o risco só se materializa se o projeto avançar sem escopo. Exigir matriz de rastreabilidade de requisitos e critérios de aceite por entrega.", "resp": "Gerência do Projeto e-CEBAS + SERES", "prazo": "A definir com a Alta Administração", "kri": "% de requisitos formalmente aprovados pela SERES antes do início da execução", "resid": "Reduzido de Crítico para Médio", "status": "Pendente de aprovação", "sev": "Crítica", "prio": "P1", "det": true}, {"id": "R-002", "risco": "Indisponibilidade de equipe técnica", "projeto": "novo e-CEBAS", "cat": "RH", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Monitorar alocação de equipe na abertura do projeto", "prio": "P3", "det": false}, {"id": "R-003", "risco": "Falta de alinhamento com entidades vinculadas", "projeto": "Monitoramento do PTD do MEC 2025-2026", "fase": "Planejamento", "cat": "Compliance", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Instituir fórum periódico de governança com entidades vinculadas; formalizar plano de adesão com marcos e responsáveis por entidade; escalonar desvios ao patrocinador executivo", "rec": "Recomendação: a fragmentação da transformação digital é risco de governança, não técnico. Recomenda-se acordo de nível de serviço interno com cada entidade e painel público de adesão.", "resp": "Gabinete + Coordenação do PTD", "prazo": "A definir com a Alta Administração", "kri": "% de entidades com plano de adesão formalizado", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-004", "risco": "Complexidade na revisão de sistemas legados", "projeto": "Monitoramento do PTD do MEC 2025-2026", "fase": "Planejamento", "cat": "Técnico", "prob": "Alta", "imp": "Alto", "estr": "Mitigar", "acao": "Elaborar inventário técnico de sistemas legados com dívida técnica classificada; priorizar refatoração por criticidade de negócio; alocar equipe dedicada à modernização; criar documentação mínima viável por sistema", "rec": "Recomendação: a dívida técnica é o principal bloqueio da modernização. Recomenda-se abordagem incremental (strangler pattern) em vez de reescrita total, com testes de regressão automatizados antes de cada substituição de módulo.", "resp": "Arquitetura de Sistemas + STIC", "prazo": "A definir com a Alta Administração", "kri": "% de sistemas legados com documentação atualizada e plano de modernização aprovado", "resid": "Reduzido de Crítico para Alto", "status": "Pendente de aprovação", "sev": "Crítica", "prio": "P1", "det": true}, {"id": "R-005", "risco": "Atraso no módulo de OKRs", "projeto": "Gestão de Necessidades de TIC (Gênese) – Fase 03", "cat": "Cronograma", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Acompanhar marcos da Fase 3 no relatório mensal", "prio": "P3", "det": false}, {"id": "R-006", "risco": "Falha na integração do módulo de riscos", "projeto": "Gestão de Necessidades de TIC (Gênese) – Fase 03", "fase": "Planejamento", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Definir contrato de interface entre módulos antes do desenvolvimento; prototipar integração em ambiente controlado; incluir testes de integração no critério de aceite", "rec": "Recomendação: antecipar a validação arquitetural para a fase de design evita retrabalho caro. Exigir prova de conceito de integração antes da codificação.", "resp": "Arquitetura de Sistemas", "prazo": "A definir com a Alta Administração", "kri": "% de interfaces com contrato técnico aprovado antes do desenvolvimento", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-007", "risco": "Atraso em processos licitatórios", "projeto": "Contratação de bens e serviços de TIC 2026", "fase": "Execução e Controle", "cat": "Aquisição", "prob": "Alta", "imp": "Alto", "estr": "Mitigar", "acao": "Antecipar a instrução processual em no mínimo 6 meses do need-by date; constituir equipe dedicada de planejamento de contratações; padronizar estudos técnicos preliminares; mapear contratações críticas com risco de descontinuidade", "rec": "Recomendação: o risco é estrutural e recorrente. Recomenda-se plano anual de contratações com marcos intermediários e monitoramento semanal das fases da Lei 14.133/2021. Avaliar uso de ata de registro de preços para reduzir tempo de contratação.", "resp": "Coordenação de Contratações de TIC", "prazo": "A definir com a Alta Administração", "kri": "% de contratações críticas com instrução processual iniciada no prazo planejado", "resid": "Reduzido de Crítico para Alto", "status": "Pendente de aprovação", "sev": "Crítica", "prio": "P1", "det": true}, {"id": "R-008", "risco": "Indisponibilidade orçamentária", "projeto": "Contratação de bens e serviços de TIC 2026", "fase": "Execução e Controle", "cat": "Orçamentário", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Priorizar contratações por criticidade de continuidade de serviço; manter reserva orçamentária mínima para contratos essenciais; monitorar execução orçamentária mensalmente", "rec": "Recomendação: risco fora do controle direto da STIC. Recomenda-se classificar contratações em \"essenciais à continuidade\" e \"discricionárias\", protegendo as primeiras em cenário de contingenciamento.", "resp": "Coordenação de Orçamento + STIC", "prazo": "A definir com a Alta Administração", "kri": "% de contratos essenciais com reserva orçamentária garantida", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-009", "risco": "Perda de dados durante a migração", "projeto": "Migração dos projetos de TIC do MS Project para o Planner", "cat": "Técnico", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Exigir backup prévio à migração", "prio": "P3", "det": false}, {"id": "R-010", "risco": "Resistência da equipe à nova ferramenta", "projeto": "Migração dos projetos de TIC do MS Project para o Planner", "cat": "RH", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Acompanhar adesão ao Planner por área", "prio": "P3", "det": false}, {"id": "R-011", "risco": "Complexidade na migração de dados", "projeto": "NovoSistec2", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Executar migração em ondas com validação por amostragem; manter ambiente de rollback pronto; automatizar conferência de integridade pós-migração", "rec": "Recomendação: migração de estrutura legada com alto volume exige estratégia incremental. Recomenda-se migração por ondas com critérios de aceite por lote e reconciliação automatizada de totais.", "resp": "Equipe NovoSistec2 + DBA", "prazo": "A definir com a Alta Administração", "kri": "% de lotes migrados com reconciliação aprovada", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-012", "risco": "Incompatibilidade com sistemas legados da EPT", "projeto": "NovoSistec2", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Validar integrações no ambiente de homologação", "prio": "P3", "det": false}, {"id": "R-013", "risco": "Alterações de escopo durante sprints", "projeto": "SIGCONAE (Antigo Plataforma de Relatoria)", "fase": "Execução e Controle", "cat": "Cronograma", "prob": "Alta", "imp": "Médio", "estr": "Mitigar", "acao": "Instituir controle formal de mudanças com comitê de priorização; congelar escopo por sprint; registrar impacto de prazo e custo em toda solicitação", "rec": "Recomendação: o risco decorre de governança de demandas, não de execução técnica. Recomenda-se backlog único priorizado pelo Product Owner com o CADFORUM, e recusa formal de demandas fora do ciclo.", "resp": "Product Owner SIGCONAE", "prazo": "A definir com a Alta Administração", "kri": "% de sprints concluídas sem alteração de escopo", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-014", "risco": "Falha na integração CADFORUM-SIMEC", "projeto": "SIGCONAE (Antigo Plataforma de Relatoria)", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Monitorar consistência de dados entre sistemas", "prio": "P3", "det": false}, {"id": "R-015", "risco": "Indisponibilidade de licenças Red Hat", "projeto": "Novo Cluster Red Hat OpenShift", "fase": "Execução e Controle", "cat": "Aquisição", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Antecipar a renovação contratual em no mínimo 90 dias do vencimento; mapear dependências de licenciamento por aplicação; avaliar alternativas de licenciamento", "rec": "Recomendação: a dependência de fornecedor único é o vetor crítico. Recomenda-se cláusula contratual de continuidade e plano de saída documentado.", "resp": "Coordenação de Contratações + Infraestrutura", "prazo": "A definir com a Alta Administração", "kri": "Dias de antecedência da renovação contratual em relação ao vencimento", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-016", "risco": "Falha na migração da esteira DevSecOps", "projeto": "Novo Cluster Red Hat OpenShift", "fase": "Execução e Controle", "cat": "SI", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Migrar pipelines em paralelo com execução dupla até validação; manter esteira antiga operacional durante transição; incluir testes de segurança automatizados na nova esteira", "rec": "Recomendação: a interrupção de CI/CD paralisa entregas. Recomenda-se janela de coexistência das duas esteiras e critério de corte baseado em evidência de estabilidade, não em prazo.", "resp": "DevOps + Segurança da Informação", "prazo": "A definir com a Alta Administração", "kri": "% de pipelines migrados com execução validada em paralelo", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-017", "risco": "Vazamento de dados sensíveis do ENEM", "projeto": "Base Corporativa - NOTAS ENEM", "cat": "SI", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Revisar controles de acesso antes da janela de divulgação; envolver o DPO", "prio": "P3", "det": false}, {"id": "R-018", "risco": "Indisponibilidade no período de divulgação", "projeto": "Base Corporativa - NOTAS ENEM", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Realizar teste de carga prévio com volume projetado; provisionar capacidade adicional para a janela de divulgação; ativar plano de contingência com ambiente de espera", "rec": "Recomendação: a janela de divulgação do ENEM é evento de repercussão nacional. Recomenda-se teste de carga obrigatório com no mínimo 30 dias de antecedência e sala de situação ativa durante o período.", "resp": "Infraestrutura + Equipe NOTAS ENEM", "prazo": "A definir com a Alta Administração", "kri": "Teste de carga aprovado antes da janela; disponibilidade durante a divulgação", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-019", "risco": "Vulnerabilidades na concessão de bolsas", "projeto": "Monitoramento Prouni 1-2026", "cat": "SI", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Auditar regras de validação a cada ciclo do Prouni", "prio": "P3", "det": false}, {"id": "R-020", "risco": "Atraso no reporte de atividades", "projeto": "Monitoramento Prouni 1-2026", "cat": "Cronograma", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Automatizar extração de relatórios", "prio": "P3", "det": false}, {"id": "R-021", "risco": "Complexidade na integração com sistemas governamentais", "projeto": "Novo PAR", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Catalogar APIs governamentais consumidas com versão e SLA; implementar camada de abstração para isolamento de mudanças; monitorar disponibilidade dos serviços externos", "rec": "Recomendação: a diversidade de APIs é fonte recorrente de falha. Recomenda-se gateway de integração centralizado com retry, cache e monitoramento de disponibilidade por serviço.", "resp": "Arquitetura de Integração", "prazo": "A definir com a Alta Administração", "kri": "% de integrações com monitoramento ativo de disponibilidade", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-022", "risco": "Mudanças de escopo durante a execução", "projeto": "Novo PAR", "fase": "Execução e Controle", "cat": "Cronograma", "prob": "Alta", "imp": "Médio", "estr": "Mitigar", "acao": "Formalizar processo de gestão de mudanças com análise de impacto obrigatória; instituir comitê de priorização com representação das áreas demandantes", "rec": "Recomendação: mesmo padrão do R-013 — a causa é ausência de governança de demandas. Recomenda-se tratar R-013 e R-022 com o mesmo instrumento normativo para ganho de escala.", "resp": "Product Owner Novo PAR", "prazo": "A definir com a Alta Administração", "kri": "% de mudanças com análise de impacto formal registrada", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-023", "risco": "Falha na API SEGMEC de autenticação", "projeto": "Portal SiMEC - Portal de Sistemas e Soluções do MEC", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Implementar monitoramento ativo da API com alerta de indisponibilidade; prever mecanismo de autenticação alternativo; documentar plano de contingência para o Portal", "rec": "Recomendação: a API de autenticação é ponto único de falha para todo o Portal SiMEC. Recomenda-se arquitetura com redundância e fallback de autenticação.", "resp": "Infraestrutura + Segurança da Informação", "prazo": "A definir com a Alta Administração", "kri": "Disponibilidade mensal da API SEGMEC; tempo médio de restauração", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-024", "risco": "Indisponibilidade durante modernização arquitetural", "projeto": "Portal SiMEC - Portal de Sistemas e Soluções do MEC", "cat": "Técnico", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Planejar janela com antecedência e rollback testado", "prio": "P3", "det": false}, {"id": "R-025", "risco": "Falha na integração com o gov.br", "projeto": "SEGMEC", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Monitorar disponibilidade da API gov.br; implementar retry com backoff exponencial; comunicar indisponibilidades ao usuário com mensagem clara", "rec": "Recomendação: dependência externa fora do controle do MEC. Recomenda-se cache de sessão e fila de requisições para absorver indisponibilidades transitórias.", "resp": "Segurança da Informação + Desenvolvimento SEGMEC", "prazo": "A definir com a Alta Administração", "kri": "Taxa de sucesso de autenticação via gov.br", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-026", "risco": "Vulnerabilidade na autenticação LDAP", "projeto": "SEGMEC", "cat": "SI", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Revisar configuração de autenticação semestralmente", "prio": "P3", "det": false}, {"id": "R-027", "risco": "Indisponibilidade de dados educacionais", "projeto": "Jornada do Estudante - Fase 3", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Formalizar acordos de integração com secretarias; implementar monitoramento de integridade dos dados recebidos; prever contingência com dados em cache", "rec": "Recomendação: a dependência de integração com secretarias exige instrumento formal. Recomenda-se acordo de nível de serviço com prazo de resposta e penalidade por indisponibilidade.", "resp": "Coordenação Jornada do Estudante", "prazo": "A definir com a Alta Administração", "kri": "% de integrações com SLA formalizado e monitorado", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-028", "risco": "Falha na interoperabilidade com sistemas externos", "projeto": "Jornada do Estudante - Fase 3", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Monitorar padrões de interoperabilidade adotados", "prio": "P3", "det": false}, {"id": "R-029", "risco": "Não conformidade com padrões INDA", "projeto": "Plano de Dados Abertos 2025-2027", "cat": "Compliance", "prob": "Baixa", "imp": "Médio", "sev": "Baixa", "estr": "Mitigar", "dir": "Validar conjuntos publicados contra o padrão INDA", "prio": "P4", "det": false}, {"id": "R-030", "risco": "Atraso na publicação de conjuntos de dados", "projeto": "Plano de Dados Abertos 2025-2027", "cat": "Cronograma", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Acompanhar cronograma do PDA trimestralmente", "prio": "P3", "det": false}, {"id": "R-031", "risco": "Limitações da plataforma Low Code", "projeto": "Novo e-MEC Low Code", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Mapear limitações e customizações necessárias", "prio": "P3", "det": false}, {"id": "R-032", "risco": "Não conformidade regulatória do e-MEC", "projeto": "Novo e-MEC Low Code", "cat": "Compliance", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Monitorar mudanças regulatórias do setor educacional", "prio": "P3", "det": false}, {"id": "R-033", "risco": "Acesso indevido durante a higienização", "projeto": "Segregação e Higienização dos BDs Oracle", "fase": "Execução e Controle", "cat": "SI", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "(ver aba Riscos Críticos — mesmo risco, reclassificado como Alta)", "rec": "—", "resp": "—", "prazo": "—", "kri": "—", "resid": "—", "status": "—", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-034", "risco": "Indisponibilidade de sistemas durante a migração", "projeto": "Segregação e Higienização dos BDs Oracle", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Definir janela de manutenção com comunicação prévia às áreas usuárias; executar em horário de baixa demanda; manter plano de rollback testado", "rec": "Recomendação: a janela de manutenção deve ser negociada com as áreas de negócio, não imposta. Recomenda-se calendário trimestral de janelas aprovado antecipadamente.", "resp": "DBA + Infraestrutura", "prazo": "A definir com a Alta Administração", "kri": "% de janelas executadas dentro do prazo e sem incidente", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-035", "risco": "Não conformidade com a LGPD", "projeto": "Implementação do PPSI", "cat": "Compliance", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Acompanhar plano de adequação à LGPD do PPSI", "prio": "P3", "det": false}, {"id": "R-036", "risco": "Resistência cultural à segurança da informação", "projeto": "Implementação do PPSI", "fase": "Execução e Controle", "cat": "RH", "prob": "Alta", "imp": "Médio", "estr": "Mitigar", "acao": "Executar programa de conscientização continuado com trilhas por perfil; medir maturidade por meio de simulações de phishing; incluir segurança da informação nas metas de gestão", "rec": "Recomendação: risco comportamental não se resolve com norma. Recomenda-se programa de conscientização com métricas de engajamento, patrocínio da alta direção e reconhecimento de boas práticas.", "resp": "Segurança da Informação + Gestão de Pessoas", "prazo": "A definir com a Alta Administração", "kri": "Taxa de cliques em simulação de phishing; % de servidores capacitados", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-037", "risco": "Resistência à adoção de cultura ágil", "projeto": "Metodologia de Gerenciamento de Projeto - MGP - 2", "fase": "Execução e Controle", "cat": "RH", "prob": "Alta", "imp": "Médio", "estr": "Mitigar", "acao": "Formar multiplicadores internos; iniciar com projetos-piloto de baixa criticidade; adaptar cerimônias ao contexto do setor público", "rec": "Recomendação: a imposição de metodologia gera resistência. Recomenda-se adoção gradual com casos de sucesso internos visíveis e ajuste das práticas à realidade do MEC.", "resp": "Escritório de Projetos (PMO)", "prazo": "A definir com a Alta Administração", "kri": "% de projetos usando a metodologia; índice de satisfação das equipes", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-038", "risco": "Inadequação da metodologia ao contexto do MEC", "projeto": "Metodologia de Gerenciamento de Projeto - MGP - 2", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Avaliar aderência da metodologia por projeto-piloto", "prio": "P3", "det": false}, {"id": "R-039", "risco": "Falha na migração de dados do PROUNI", "projeto": "Novo Prouni Gestão e Aluno", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Migrar em lotes com validação por amostragem; manter base legada em leitura durante transição; automatizar reconciliação de registros", "rec": "Recomendação: dados de bolsistas têm implicação financeira e legal. Recomenda-se reconciliação financeira completa antes do desligamento da base legada.", "resp": "Equipe Novo Prouni + DBA", "prazo": "A definir com a Alta Administração", "kri": "% de registros reconciliados sem divergência", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-040", "risco": "Vulnerabilidades no sistema aluno", "projeto": "Novo Prouni Gestão e Aluno", "cat": "SI", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Incluir revisão de segurança no ciclo de entrega Low Code", "prio": "P3", "det": false}, {"id": "R-041", "risco": "Indisponibilidade de aplicações críticas", "projeto": "Atualização do Windows Server Aplicações Críticas I", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Executar atualização em ondas com ambiente de homologação espelho; testar rollback; comunicar janela com antecedência mínima de 15 dias", "rec": "Recomendação: atualização de SO em aplicações críticas exige homologação prévia obrigatória. Recomenda-se atualização por ondas com critério de go/no-go por lote.", "resp": "Infraestrutura + Aplicações", "prazo": "A definir com a Alta Administração", "kri": "% de aplicações homologadas antes da atualização; indisponibilidade por janela", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-042", "risco": "Incompatibilidade de aplicações com Windows Server 2019/2022", "projeto": "Atualização do Windows Server Aplicações Críticas I", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Realizar inventário de dependências e bibliotecas por aplicação; testar compatibilidade em ambiente controlado; planejar atualização de dependências antes da migração de SO", "rec": "Recomendação: a incompatibilidade é descoberta tarde quando não há inventário prévio. Recomenda-se análise de compatibilidade obrigatória como pré-requisito da onda de atualização.", "resp": "Arquitetura de Sistemas + Infraestrutura", "prazo": "A definir com a Alta Administração", "kri": "% de aplicações com análise de compatibilidade concluída", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-043", "risco": "Falha na assinatura eletrônica de diplomas", "projeto": "Diploma Digital 2024-2025", "cat": "Técnico", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Monitorar conformidade com ICP-Brasil", "prio": "P3", "det": false}, {"id": "R-044", "risco": "Não conformidade com a legislação de diplomas digitais", "projeto": "Diploma Digital 2024-2025", "cat": "Compliance", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Acompanhar alterações na legislação de diplomas", "prio": "P3", "det": false}, {"id": "R-045", "risco": "Interrupção do catálogo de serviços", "projeto": "Higienização e Padronização dos CARDs BMC", "cat": "Técnico", "prob": "Baixa", "imp": "Médio", "sev": "Baixa", "estr": "Mitigar", "dir": "Comunicar janela de reconfiguração previamente", "prio": "P4", "det": false}, {"id": "R-046", "risco": "Inconsistência na documentação de serviços", "projeto": "Higienização e Padronização dos CARDs BMC", "cat": "Técnico", "prob": "Média", "imp": "Baixo", "sev": "Baixa", "estr": "Mitigar", "dir": "Revisar documentação do catálogo periodicamente", "prio": "P4", "det": false}, {"id": "R-047", "risco": "Indisponibilidade de ambientes de BD", "projeto": "Padronização de Bancos de Dados", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Planejar reconfiguração em horário de baixa demanda", "prio": "P3", "det": false}, {"id": "R-048", "risco": "Acesso indevido a schemas sensíveis", "projeto": "Padronização de Bancos de Dados", "cat": "SI", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Revisar permissões de schema após cada reconfiguração", "prio": "P3", "det": false}, {"id": "R-049", "risco": "Indisponibilidade de servidores durante a atualização", "projeto": "Programa de Atualização do Parque Tecnológico de Servidores LINUX do MEC", "fase": "Execução e Controle", "cat": "Técnico", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Atualizar em ondas com redundância ativa; validar serviços em ambiente de teste; manter nó de contingência durante a janela", "rec": "Recomendação: o parque LINUX sustenta serviços críticos. Recomenda-se atualização com cluster redundante e migração de carga antes do reboot.", "resp": "Infraestrutura", "prazo": "A definir com a Alta Administração", "kri": "% de servidores atualizados sem interrupção de serviço", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-050", "risco": "Incompatibilidade de aplicações com RHEL atualizado", "projeto": "Programa de Atualização do Parque Tecnológico de Servidores LINUX do MEC", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Testar compatibilidade antes de cada onda de atualização", "prio": "P3", "det": false}, {"id": "R-051", "risco": "Não conformidade com a Lei 14.133/2021", "projeto": "Contratação de bens e serviços de TIC 2026", "cat": "Compliance", "prob": "Baixa", "imp": "Alto", "sev": "Média", "estr": "Mitigar", "dir": "Revisar instrução processual com apoio jurídico", "prio": "P3", "det": false}, {"id": "R-052", "risco": "Indisponibilidade de painéis de BI", "projeto": "Novo PAR", "cat": "Técnico", "prob": "Baixa", "imp": "Médio", "sev": "Baixa", "estr": "Mitigar", "dir": "Monitorar disponibilidade da infraestrutura de BI", "prio": "P4", "det": false}, {"id": "R-053", "risco": "Falha no Teste Geral para Produção", "projeto": "SIGCONAE (Antigo Plataforma de Relatoria)", "cat": "Técnico", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Definir critérios de saída do teste antes do go-live", "prio": "P3", "det": false}, {"id": "R-054", "risco": "Insuficiência de recursos orçamentários para SI", "projeto": "Implementação do PPSI", "fase": "Execução e Controle", "cat": "Orçamentário", "prob": "Média", "imp": "Alto", "estr": "Mitigar", "acao": "Priorizar medidas de segurança por análise de risco; buscar fontes complementares de financiamento; apresentar ao patrocinador o custo de não investir", "rec": "Recomendação: risco que compromete a eficácia do PPSI. Recomenda-se plano de segurança com escopo mínimo viável priorizado por criticidade, evitando paralisia por falta de orçamento integral.", "resp": "Segurança da Informação + Orçamento", "prazo": "A definir com a Alta Administração", "kri": "% de medidas de segurança do PPSI implementadas", "resid": "Reduzido para Médio", "status": "Pendente de aprovação", "sev": "Alta", "prio": "P2", "det": true}, {"id": "R-055", "risco": "Falta de conhecimento técnico em OpenShift", "projeto": "Novo Cluster Red Hat OpenShift", "cat": "RH", "prob": "Média", "imp": "Médio", "sev": "Média", "estr": "Mitigar", "dir": "Capacitar equipe antes da entrada em produção", "prio": "P3", "det": false}], "premissas": ["• Os prazos de implementação serão definidos em conjunto com a Alta Administração, considerando capacidade de execução e disponibilidade orçamentária.", "• O inventário original não registra responsável nominal, prazo, indicador ou risco residual — estes campos foram propostos neste plano e requerem validação.", "• A estratégia de resposta original é \"Mitigar\" em 54 dos 55 riscos e \"Evitar\" em 1 (R-001). Este plano propõe revisão da estratégia quando o custo de mitigação superar o benefício.", "• Nenhum risco possui estratégia de Aceitar, Transferir ou Explorar registrada — lacuna de governança a ser endereçada."], "objetivo": "Estabelecer as ações de tratamento, responsáveis, indicadores e critérios de monitoramento para os riscos catalogados no Inventário de Riscos de Projetos de TIC 2026, priorizando os 25 riscos de severidade Alta e Crítica (45% da carteira) e consolidando os 30 riscos de severidade Média e Baixa em plano de acompanhamento periódico."};
+const R=DATA.riscos;
+const SEV=['Crítica','Alta','Média','Baixa'], SCLS={'Crítica':'sA','Alta':'sB','Média':'sC','Baixa':'sD'};
+const PROB=['Alta','Média','Baixa'], IMP=['Alto','Médio','Baixo'];
+const PRIO_TXT={P1:'P1 · tratamento imediato',P2:'P2 · tratamento no ciclo',P3:'P3 · monitoramento',P4:'P4 · aceitação monitorada'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uniq=k=>[...new Set(R.map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,'pt'));
+const CATS=uniq('cat'), PROJS=uniq('projeto'), ESTR=uniq('estr');
+const st={sev:'',cat:'',proj:'',estr:'',cell:'',q:''};
+let sort={k:'sev',dir:1};
+const sevRank=s=>SEV.indexOf(s);
+
+function match(r,except){
+  if(except!=='sev'&&st.sev&&r.sev!==st.sev)return false;
+  if(except!=='cat'&&st.cat&&r.cat!==st.cat)return false;
+  if(except!=='proj'&&st.proj&&r.projeto!==st.proj)return false;
+  if(except!=='estr'&&st.estr&&r.estr!==st.estr)return false;
+  if(except!=='cell'&&st.cell&&(r.prob+'|'+r.imp)!==st.cell)return false;
+  if(st.q){const h=(r.id+' '+r.risco+' '+r.projeto+' '+(r.resp||'')+' '+r.cat).toLowerCase();if(!h.includes(st.q))return false}
+  return true;
+}
+const sel=except=>R.filter(r=>match(r,except));
+const toggle=(k,v)=>{st[k]=st[k]===v?'':v;render()};
+
+function fillSelect(id,label,vals){
+  $(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');
+}
+fillSelect('#f-sev','Todas as severidades',SEV);
+fillSelect('#f-cat','Todas as categorias',CATS);
+fillSelect('#f-proj','Todos os projetos',PROJS);
+fillSelect('#f-estr','Todas as estratégias',ESTR);
+[['#f-sev','sev'],['#f-cat','cat'],['#f-proj','proj'],['#f-estr','estr']].forEach(([s,k])=>$(s).addEventListener('change',e=>{st[k]=e.target.value;render()}));
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
+
+function kpis(rows){
+  const n=k=>rows.filter(r=>r.sev===k).length;
+  const pend=rows.filter(r=>r.det&&r.status==='Pendente de aprovação').length;
+  const detN=rows.filter(r=>r.det).length;
+  const proj=new Set(rows.map(r=>r.projeto)).size;
+  const items=[
+    ['',`${rows.length}<small> / ${R.length}</small>`,'riscos na seleção'],
+    ['sA',n('Crítica'),'críticos (P1)'],
+    ['sB',n('Alta'),'altos (P2)'],
+    ['sC',n('Média')+n('Baixa'),'médios e baixos (P3 e P4)'],
+    ['',proj,'projetos com riscos'],
+    ['',`${pend}<small> / ${detN}</small>`,'tratamentos pendentes de aprovação']
+  ];
+  $('#kpis').innerHTML=items.map(([c,v,l])=>`<div class="kpi ${c?'sev '+c:''}"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
+}
+
+function matrix(){
+  const rows=sel('cell');
+  let h='<div class="ax"></div>'+IMP.slice().reverse().map(i=>`<div class="ax">${i==='Baixo'?'Impacto baixo':i==='Médio'?'Impacto médio':'Impacto alto'}</div>`).join('');
+  // linhas: probabilidade alta (topo) -> baixa; colunas: impacto baixo -> alto
+  PROB.forEach(p=>{
+    h+=`<div class="ax"><span class="ylab">Prob. ${p.toLowerCase()}</span></div>`;
+    IMP.slice().reverse().forEach(i=>{
+      const all=R.filter(r=>r.prob===p&&r.imp===i);
+      const c=rows.filter(r=>r.prob===p&&r.imp===i).length;
+      const key=p+'|'+i;
+      if(!all.length){h+=`<div class="cell zero" aria-label="Sem riscos"><span class="v">0</span></div>`;return}
+      const worst=all.map(r=>r.sev).sort((a,b)=>sevRank(a)-sevRank(b))[0];
+      const mix=[...new Set(all.map(r=>r.sev))];
+      h+=`<button class="cell ${SCLS[worst]} ${st.cell===key?'on':''}" data-cell="${key}" style="border-style:solid" aria-pressed="${st.cell===key}" aria-label="Probabilidade ${p}, impacto ${i}: ${c} riscos"><span class="v">${c}</span><span class="t">${mix.join(' / ')}</span></button>`;
+    });
+  });
+  $('#matrix').innerHTML=`<div class="matrix">${h}</div><div class="axtitle">Probabilidade (linhas) × impacto (colunas)</div>`;
+  document.querySelectorAll('[data-cell]').forEach(b=>b.addEventListener('click',()=>toggle('cell',b.dataset.cell)));
+}
+
+function donut(){
+  const rows=sel('sev'), tot=rows.length;
+  const cnt=SEV.map(s=>rows.filter(r=>r.sev===s).length);
+  let a=-Math.PI/2, svg='';
+  const cx=60,cy=60,ro=54,ri=34;
+  const color=s=>`var(--${{'Crítica':'crit','Alta':'alta','Média':'media','Baixa':'baixa'}[s]})`;
+  SEV.forEach((s,i)=>{
+    if(!cnt[i])return;
+    const f=cnt[i]/tot, b=a+f*2*Math.PI-(f===1?0.0001:0);
+    const p=(r,t)=>[cx+r*Math.cos(t),cy+r*Math.sin(t)];
+    const [x1,y1]=p(ro,a),[x2,y2]=p(ro,b),[x3,y3]=p(ri,b),[x4,y4]=p(ri,a),lg=f>.5?1:0;
+    svg+=`<path d="M${x1} ${y1}A${ro} ${ro} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${ri} ${ri} 0 ${lg} 0 ${x4} ${y4}Z" fill="${color(s)}" stroke="var(--surface)" stroke-width="1.5" data-sev="${s}" opacity="${st.sev&&st.sev!==s?.35:1}"><title>${s}: ${cnt[i]}</title></path>`;
+    a=b;
+  });
+  svg+=`<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg)">${tot}</text><text x="60" y="72" text-anchor="middle" font-size="8" fill="var(--muted)">riscos</text>`;
+  $('#donut').innerHTML=svg;
+  $('#legend').innerHTML=SEV.map((s,i)=>`<button class="${SCLS[s]} ${st.sev===s?'on':''}" data-sev="${s}" aria-pressed="${st.sev===s}"><span class="sw"></span>${s}<span class="cnt">${cnt[i]}</span></button>`).join('');
+  document.querySelectorAll('#donut path,#legend button').forEach(e=>e.addEventListener('click',()=>toggle('sev',e.dataset.sev)));
+}
+
+function bars(el,key,stKey,vals,except,limitSort){
+  const rows=sel(except);
+  const data=vals.map(v=>{const rs=rows.filter(r=>r[key]===v);return{v,rs,n:rs.length,w:rs.reduce((t,r)=>t+(4-sevRank(r.sev))**2,0)}}).filter(d=>d.n||st[stKey]===d.v);
+  data.sort((a,b)=>b.n-a.n||b.w-a.w||a.v.localeCompare(b.v,'pt'));
+  const max=Math.max(1,...data.map(d=>d.n));
+  $(el).innerHTML=data.map(d=>{
+    const segs=SEV.map(s=>{const k=d.rs.filter(r=>r.sev===s).length;return k?`<i class="${SCLS[s]}" style="width:${k/max*100}%" title="${s}: ${k}"></i>`:''}).join('');
+    return `<button class="bar ${st[stKey]===d.v?'on':''}" data-v="${esc(d.v)}" aria-pressed="${st[stKey]===d.v}"><span class="nm" title="${esc(d.v)}">${esc(d.v)}</span><span class="tr">${segs}</span><span class="ct">${d.n}</span></button>`;
+  }).join('')||'<div class="empty">Sem dados</div>';
+  document.querySelectorAll(el+' .bar').forEach(b=>b.addEventListener('click',()=>toggle(stKey,b.dataset.v)));
+}
+
+const COLS=[['id','ID'],['risco','Risco'],['projeto','Projeto'],['cat','Categoria'],['sev','Severidade'],['prob','Prob.'],['imp','Impacto'],['estr','Estratégia']];
+$('#thead').innerHTML=COLS.map(([k,l])=>`<th scope="col" data-k="${k}" aria-sort="none"><button>${l}</button></th>`).join('');
+document.querySelectorAll('#thead th').forEach(th=>th.querySelector('button').addEventListener('click',()=>{
+  const k=th.dataset.k; sort=sort.k===k?{k,dir:-sort.dir}:{k,dir:1}; render();
+}));
+const ORD={prob:PROB,imp:IMP};
+function cmp(a,b){
+  const k=sort.k; let r;
+  if(k==='sev')r=sevRank(a.sev)-sevRank(b.sev);
+  else if(ORD[k])r=ORD[k].indexOf(a[k])-ORD[k].indexOf(b[k]);
+  else r=String(a[k]).localeCompare(String(b[k]),'pt',{numeric:true});
+  return (r||a.id.localeCompare(b.id))*sort.dir;
+}
+function table(rows){
+  document.querySelectorAll('#thead th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===sort.k?(sort.dir>0?'ascending':'descending'):'none'));
+  rows=rows.slice().sort(cmp);
+  $('#tbody').innerHTML=rows.map(r=>`<tr tabindex="0" data-id="${r.id}"><td class="id">${r.id}</td><td>${esc(r.risco)}</td><td class="proj">${esc(r.projeto)}</td><td><span class="tag">${esc(r.cat)}</span></td><td><span class="pill ${SCLS[r.sev]}">${r.sev}</span></td><td>${r.prob}</td><td>${r.imp}</td><td>${r.estr}</td></tr>`).join('');
+  $('#empty').hidden=rows.length>0;
+  $('#count').textContent=`${rows.length} de ${R.length} riscos · clique em uma linha para ver o tratamento`;
+  document.querySelectorAll('#tbody tr').forEach(tr=>{
+    const open=()=>detail(tr.dataset.id);
+    tr.addEventListener('click',open);
+    tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+  });
+}
+
+function chips(){
+  const lab={sev:'Severidade',cat:'Categoria',proj:'Projeto',estr:'Estratégia',cell:'Matriz',q:'Busca'};
+  const act=Object.entries(st).filter(([,v])=>v);
+  $('#chips').innerHTML=act.length?'<span class="lbl">Filtros ativos:</span>'+act.map(([k,v])=>`<button class="chip" data-k="${k}">${lab[k]}: ${esc(k==='cell'?v.replace('|',' × '):v)} ✕</button>`).join('')+'<button class="btn" id="clear" style="padding:2px 10px;font-size:12px">Limpar filtros</button>':'';
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{st[c.dataset.k]='';if(c.dataset.k==='q')$('#q').value='';render()}));
+  const cl=$('#clear'); if(cl)cl.addEventListener('click',()=>{Object.keys(st).forEach(k=>st[k]='');$('#q').value='';render()});
+}
+
+function render(){
+  const rows=sel();
+  $('#f-sev').value=st.sev;$('#f-cat').value=st.cat;$('#f-proj').value=st.proj;$('#f-estr').value=st.estr;
+  chips();kpis(rows);matrix();donut();
+  bars('#cats','cat','cat',CATS,'cat');
+  bars('#projs','projeto','proj',PROJS,'proj');
+  table(rows);
+}
+
+let lastFocus=null;
+function detail(id){
+  const r=R.find(x=>x.id===id); lastFocus=document.activeElement;
+  const f=(l,v)=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`;
+  let body;
+  if(r.det){
+    const missing=r.resp==='—';
+    body=(missing?'<div class="warn">Este risco não tem ação, responsável, prazo, indicador ou risco residual definidos na planilha. O tratamento precisa ser elaborado.</div>':'')+
+    `<dl>
+      ${f('Ação de tratamento proposta',r.acao||'—')}
+      ${f('Recomendação técnica',r.rec||'—')}
+      <div class="two">${f('Responsável sugerido',r.resp)}${f('Prazo',r.prazo)}</div>
+      ${f('Indicador (KRI)',r.kri)}
+      <div class="two">${f('Risco residual esperado',r.resid)}${f('Status',r.status)}</div>
+      <div class="two">${f('Fase do projeto',r.fase)}${f('Estratégia atual',r.estr)}</div>
+    </dl>`;
+  } else {
+    body=`<dl>${f('Diretriz de acompanhamento',r.dir)}<div class="two">${f('Estratégia',r.estr)}${f('Prioridade',PRIO_TXT[r.prio])}</div></dl>`;
+  }
+  $('#drawer').innerHTML=`<button class="btn close" id="close" aria-label="Fechar">Fechar ✕</button>
+    <div><span class="pill ${SCLS[r.sev]}">${r.sev}</span> <span class="tag">${r.prio}</span> <span class="tag">${esc(r.cat)}</span></div>
+    <h2>${r.id} · ${esc(r.risco)}</h2>
+    <div class="meta">${esc(r.projeto)} · Probabilidade ${r.prob.toLowerCase()} · Impacto ${r.imp.toLowerCase()}</div>${body}`;
+  $('#layer').hidden=false; $('#close').focus();
+  $('#close').addEventListener('click',closeD);
+}
+function closeD(){$('#layer').hidden=true;if(lastFocus)lastFocus.focus()}
+$('#scrim').addEventListener('click',closeD);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#layer').hidden)closeD()});
+
+$('#about-obj').textContent=DATA.objetivo;
+$('#about-list').innerHTML=DATA.premissas.map(p=>`<li>${esc(p)}</li>`).join('');
+$('#about-btn').addEventListener('click',e=>{const h=$('#about').hidden=!$('#about').hidden;e.target.setAttribute('aria-expanded',String(!h))});
+$('#theme-btn').addEventListener('click',()=>{
+  const el=document.documentElement,dark=el.dataset.theme?el.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  el.dataset.theme=dark?'light':'dark';
+});
+render();
+</script>
